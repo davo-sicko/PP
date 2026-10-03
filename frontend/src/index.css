@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
+@theme {
+  --color-dark-bg: #0a0a0c;
+  --color-dark-card: #151518;
+  --color-dark-hover: #1f1f24;
+  --color-dark-border: #2a2a30;
+  
+  --color-brand-orange: #ff4d00;
+  --color-brand-red: #e60000;
+
+  --background-image-brand-gradient: linear-gradient(135deg, #ff4d00 0%, #e60000 100%);
+}
+
 @layer base {
   body {
-    /* Очень темный, почти черный фон */
-    @apply bg-[#0a0a0a] text-white font-sans antialiased selection:bg-rose-500 selection:text-white;
+    @apply bg-dark-bg text-white font-sans antialiased;
+    /* Скрываем скроллбар для красоты */
+    &::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
   }
 }
 
-@layer components {
-  /* Инпуты в темном стиле */
-  .input-field {
-    @apply w-full px-4 py-3 mt-1 bg-[#141414] border border-zinc-800 rounded-xl text-white placeholder-zinc-500 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all;
-  }
-  
-  /* Главная кнопка с фирменным градиентом LOCO */
-  .btn-primary {
-    @apply w-full px-4 py-3 font-bold text-white bg-gradient-to-r from-orange-500 to-rose-600 rounded-xl hover:from-orange-400 hover:to-rose-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-[#0a0a0a] transition-all disabled:opacity-50 shadow-[0_0_15px_rgba(249,115,22,0.3)];
-  }
-  
-  /* Карточки (для постов, чатов и т.д.) */
-  .card-dark {
-    @apply bg-[#141414] border border-zinc-800/50 rounded-2xl shadow-lg;
-  }
-}
+/* Утилита для обрезки текста */
+.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
