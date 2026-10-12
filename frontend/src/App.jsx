@@ -1,11 +1,8 @@
-import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import api from './api/axios';
-import { useAuthStore } from './store/authStore';
-
-// Компоненты
 import PrivateRoute from './components/auth/PrivateRoute';
 import MainLayout from './components/layout/MainLayout';
+
+// Страницы (проверьте, чтобы все файлы существовали в папке pages)
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import HomePage from './pages/HomePage';
@@ -16,36 +13,15 @@ import VideoPage from './pages/VideoPage';
 import ImagesPage from './pages/ImagesPage';
 import NewsPage from './pages/NewsPage';
 
-export default function App() {
-  const { setAuth, clearAuth, setInitialized } = useAuthStore();
-
-  // Проверка сессии при загрузке приложения (перезагрузка страницы)
-  useEffect(() => {
-    const initAuth = async () => {
-      /* ВРЕМЕННО ОТКЛЮЧЕНО
-      try {
-        const { data } = await api.post('/auth/refresh');
-        setAuth({ user: data.user, accessToken: data.accessToken });
-      } catch (error) {
-        clearAuth();
-      } finally {
-        setInitialized();
-      }
-      */
-     // Вместо этого сразу говорим, что инициализация прошла
-     setInitialized(); 
-    };
-    initAuth();
-  }, [setAuth, clearAuth, setInitialized]);
-
+function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Публичные роуты */}
+        {/* Публичные маршруты */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Защищенные роуты */}
+        {/* Защищенные маршруты (обернуты в PrivateRoute и MainLayout) */}
         <Route element={<PrivateRoute />}>
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
@@ -58,9 +34,11 @@ export default function App() {
           </Route>
         </Route>
         
-        {/* Редирект на главную при несуществующих путях */}
+        {/* Если путь не найден — на главную */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
+
+export default App;
