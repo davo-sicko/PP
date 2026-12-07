@@ -3,6 +3,25 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 
+// Красивый CSS-логотип
+const LocoLogo = () => (
+  <div className="flex items-center justify-center gap-4 select-none mb-2">
+    <div className="relative w-16 h-14 flex items-center">
+      <div className="absolute left-0 top-3 w-6 h-2 bg-gradient-to-r from-orange-500 to-rose-600 rounded-full"></div>
+      <div className="absolute left-[-6px] top-[26px] w-9 h-2 bg-gradient-to-r from-orange-500 to-rose-600 rounded-full"></div>
+      <div className="absolute left-1.5 bottom-2 w-5 h-2 bg-gradient-to-r from-orange-500 to-rose-600 rounded-full"></div>
+      
+      <div className="absolute right-0 w-14 h-14 bg-gradient-to-br from-orange-500 via-orange-600 to-rose-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(249,115,22,0.6)] z-10">
+         <div className="w-9 h-9 bg-[#141414] rounded-full flex items-center justify-center gap-1">
+            <div className="w-2 h-4 bg-white rounded-full rotate-12"></div>
+            <div className="w-2 h-4 bg-white rounded-full rotate-12"></div>
+         </div>
+      </div>
+    </div>
+    <span className="text-4xl font-black italic tracking-tighter text-white mt-2">LOCO</span>
+  </div>
+);
+
 export default function LoginPage() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -12,7 +31,7 @@ export default function LoginPage() {
   const onSubmit = async (data) => {
     try {
       setServerError('');
-      // ВРЕМЕННАЯ ЗАГЛУШКА (пока нет бэкенда)
+      // ЗАГЛУШКА (пока нет бэкенда)
       setAuth({ 
         user: { 
           id: 1, 
@@ -35,11 +54,8 @@ export default function LoginPage() {
 
       <div className="max-w-md w-full space-y-8 bg-[#141414] border border-zinc-800/60 p-10 rounded-3xl shadow-2xl relative z-10">
         <div>
-          {/* Новый логотип */}
-          <div className="flex justify-center mb-4">
-            <img src="/logo.png" alt="LOCO Logo" className="h-16 w-auto object-contain drop-shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
-          </div>
-          <p className="mt-2 text-center text-sm text-zinc-400 font-medium">
+          <LocoLogo />
+          <p className="text-center text-sm text-zinc-400 font-medium mt-4">
             Общайся. Создавай. Будь в движении.
           </p>
         </div>

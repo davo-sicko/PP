@@ -6,13 +6,15 @@ export const usePlayerStore = create((set, get) => ({
   volume: 0.5,
   audioElement: null,
 
+  // ВОТ ЭТА ФУНКЦИЯ ДОЛЖНА БЫТЬ, ЧТОБЫ MAINLAYOUT НЕ ПАДАЛ
   setAudioElement: (el) => set({ audioElement: el }),
   
   playTrack: (track) => {
     const { audioElement } = get();
     if (audioElement) {
       audioElement.src = track.url;
-      audioElement.play();
+      // Обработка ошибки автовоспроизведения (браузеры иногда блокируют)
+      audioElement.play().catch(e => console.log('Ошибка воспроизведения:', e));
     }
     set({ currentTrack: track, isPlaying: true });
   },
@@ -20,11 +22,12 @@ export const usePlayerStore = create((set, get) => ({
   togglePlay: () => {
     const { isPlaying, audioElement } = get();
     if (!audioElement) return;
+    
     if (isPlaying) {
       audioElement.pause();
       set({ isPlaying: false });
     } else {
-      audioElement.play();
+      audioElement.play().catch(e => console.log('Ошибка воспроизведения:', e));
       set({ isPlaying: true });
     }
   },

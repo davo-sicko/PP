@@ -1,65 +1,117 @@
+// Используем placehold.co для надежной загрузки картинок
+
 export const mockUser = {
-  id: 1,
-  displayName: 'Иван Тестов',
-  username: 'ivan_dev',
-  avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026024d',
-  bio: 'Frontend разработчик. Создаю MultiApp.',
-  followers: 124,
-  following: 56,
+  id: 1, displayName: 'Demyan', username: 'demyan_lox', 
+  avatar: 'https://i.pravatar.cc/150?img=11',
+  bio: 'Люблю игры, аниме и технологии. Здесь делюсь интересным, общаюсь и создаю контент. ⚡',
+  followers: '12.4K', following: '256'
 };
 
 export const mockPosts = [
-  {
-    id: 1,
-    author: { name: 'Мария Смирнова', username: 'mary_s', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704d' },
-    date: '2 часа назад',
-    content: 'Всем привет! Как вам новый дизайн MultiApp? Работа проделана колоссальная',
-    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80',
-    likes: 124,
-    comments: 14,
+  { 
+    id: 1, 
+    author: { name: 'Игровые новости', username: 'gamenews', avatar: 'https://i.pravatar.cc/150?img=33' }, 
+    date: '2 ч. назад', 
+    content: 'Elden Ring — новый трейлер и дата выхода DLC. Релиз — 21 июня 2024 года. 🔥', 
+    image: 'https://placehold.co/800x600/1a1a1a/FFF?text=Elden+Ring+Trailer', 
+    likes: 1203, 
+    comments: 243 
   },
-  {
-    id: 2,
-    author: { name: 'Алексей', username: 'alex_go', avatar: 'https://i.pravatar.cc/150?u=a04258114e29026702d' },
-    date: '5 часов назад',
-    content: 'Пишу бэкенд на Go. Обработка WebSocket просто сказка! Кто еще ждет мессенджер?',
-    image: null,
-    likes: 45,
-    comments: 8,
-  }
+  { 
+    id: 2, 
+    author: { name: 'Demyan', username: 'demyan_lox', avatar: 'https://i.pravatar.cc/150?img=11' }, 
+    date: '5 ч. назад', 
+    content: 'Сегодня шикарный день для игры и хорошего настроения! 🚀', 
+    image: 'https://placehold.co/800x600/1a1a1a/FFF?text=Gaming+Setup', 
+    likes: 856, 
+    comments: 112 
+  },
 ];
 
 export const mockChats = [
-  { id: 1, name: 'Мария Смирнова', avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704d', lastMessage: 'Скинь макет плиз', time: '12:45', unread: 2, online: true },
-  { id: 2, name: 'Алексей', avatar: 'https://i.pravatar.cc/150?u=a04258114e29026702d', lastMessage: 'Я доделал API для чата', time: '10:30', unread: 0, online: false },
+  { id: 1, name: 'LOCO Комьюнити', lastMessage: 'Алексей: Кто играет в сегодня?', time: '09:42', unread: 12, avatar: 'https://i.pravatar.cc/150?img=1', online: true },
+  { id: 2, name: 'Аниме | Обсуждения', lastMessage: 'Новый тред: Какой жанр лучше?', time: '09:31', unread: 48, avatar: 'https://i.pravatar.cc/150?img=2', online: true },
+  { id: 3, name: 'Друзья', lastMessage: 'Макс: Го в доту?', time: '09:17', unread: 3, avatar: 'https://i.pravatar.cc/150?img=3', online: false },
 ];
 
 export const mockMessages = [
-  { id: 1, senderId: 2, text: 'Привет! Как дела с фронтендом?', time: '12:40' },
-  { id: 2, senderId: 1, text: 'Привет! Верстаю потихоньку, музыкальный плеер делаю', time: '12:42' },
-  { id: 3, senderId: 2, text: 'Круто! Скинь макет плиз', time: '12:45' },
+  { id: 1, senderId: 2, text: 'Кто уже пробовал новый режим в игре?', time: '09:12' },
+  { id: 2, senderId: 1, text: 'Я уже час играю, это кайф!', time: '09:14' },
+  { id: 3, senderId: 2, text: 'Есть кто из Питера? Давайте соберемся на выходных 😄', time: '09:20' },
 ];
 
 export const mockTracks = [
-  { id: 1, title: 'Neon Nights', artist: 'Synthwave Guy', duration: '3:45', cover: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=300&q=80', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
-  { id: 2, title: 'Deep Focus', artist: 'Lo-Fi Beats', duration: '2:30', cover: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=300&q=80', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
-  { id: 3, title: 'Summer Vibe', artist: 'Tropical House', duration: '4:12', cover: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&q=80', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
-];
-
-export const mockImages = [
-  { id: 1, title: 'Архитектура', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&q=80', author: 'Ivan' },
-  { id: 2, title: 'Природа', image: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&q=80', author: 'Mary' },
-  { id: 3, title: 'Дизайн', image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80', author: 'Alex' },
-  { id: 4, title: 'Минимализм', image: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=600&q=80', author: 'Ivan' },
-  { id: 5, title: 'Космос', image: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&q=80', author: 'Mary' },
+  { 
+    id: 1, 
+    title: 'Neon Blade', 
+    artist: 'Synthwave Artist', 
+    cover: 'https://placehold.co/400x400/141414/FF4D00?text=Neon+Blade', 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' 
+  },
+  { 
+    id: 2, 
+    title: 'Cyberpunk City', 
+    artist: 'Night Runner', 
+    cover: 'https://placehold.co/400x400/141414/FF4D00?text=Cyberpunk+City', 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' 
+  },
+  { 
+    id: 3, 
+    title: 'Midnight Drive', 
+    artist: 'Retro Wave', 
+    cover: 'https://placehold.co/400x400/141414/FF4D00?text=Midnight+Drive', 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' 
+  },
 ];
 
 export const mockVideos = [
-  { id: 1, title: 'Обзор MultiApp MVP', author: 'Иван Тестов', views: '12 тыс.', date: '2 дня назад', thumbnail: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=600&q=80', duration: '10:15' },
-  { id: 2, title: 'Как учить Go в 2026', author: 'Алексей', views: '45 тыс.', date: '1 неделя назад', thumbnail: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80', duration: '25:40' },
+  { 
+    id: 1, 
+    title: 'Elden Ring — новый трейлер и дата выхода DLC', 
+    author: 'Игровые новости', 
+    views: '148.6K', 
+    date: '2 дня назад', 
+    duration: '12:34', 
+    thumbnail: 'https://placehold.co/800x450/1a1a1a/FFF?text=Elden+Ring', 
+    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', 
+    description: 'FromSoftware представила новый трейлер дополнения Shadow of the Erdtree.' 
+  },
+  { 
+    id: 2, 
+    title: 'Cyberpunk 2077 — обзор всех обновлений 2.0', 
+    author: 'Demyan', 
+    views: '56.2K', 
+    date: '5 дней назад', 
+    duration: '24:10', 
+    thumbnail: 'https://placehold.co/800x450/1a1a1a/FFF?text=Cyberpunk+2077', 
+    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', 
+    description: 'Разбираем все изменения патча 2.0.' 
+  },
+];
+
+export const mockImages = [
+  { id: 1, title: 'Neon City', author: 'Demyan', image: 'https://placehold.co/500x700/1a1a1a/FF4D00?text=Neon+City' },
+  { id: 2, title: 'Mountain Lake', author: 'Anna', image: 'https://placehold.co/500x600/1a1a1a/FF4D00?text=Mountain+Lake' },
+  { id: 3, title: 'Street Photography', author: 'Mike', image: 'https://placehold.co/500x800/1a1a1a/FF4D00?text=Street+Photo' },
+  { id: 4, title: 'Minimal Interior', author: 'Kate', image: 'https://placehold.co/500x650/1a1a1a/FF4D00?text=Interior' },
+  { id: 5, title: 'Tokyo Streets', author: 'Yuki', image: 'https://placehold.co/500x750/1a1a1a/FF4D00?text=Tokyo' },
 ];
 
 export const mockNews = [
-  { id: 1, title: 'Прорыв в области ИИ', category: 'Технологии', date: 'Сегодня', image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&q=80', desc: 'Новая модель показывает невероятные результаты в кодинге.' },
-  { id: 2, title: 'Релиз новой игры', category: 'Игры', date: 'Вчера', image: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=600&q=80', desc: 'Ожидаемый экшен наконец-то вышел на всех платформах.' },
+  { 
+    id: 1, 
+    title: 'Apple представила новые чипы M4 — прорыв в производительности', 
+    desc: 'Новая линейка чипов обещает до 40% прироста производительности и улучшенную энергоэффективность.', 
+    category: 'Технологии', 
+    date: '5 часов назад', 
+    image: 'https://placehold.co/800x500/1a1a1a/FFF?text=Apple+M4' 
+  },
+  { 
+    id: 2, 
+    title: 'SpaceX успешно запустила Starship в шестой раз', 
+    desc: 'Миссия прошла успешно: ракета достигла орбиты, а ступень вернулась на Землю.', 
+    category: 'Наука', 
+    date: '1 день назад', 
+    image: 'https://placehold.co/800x500/1a1a1a/FFF?text=SpaceX' 
+  },
 ];
