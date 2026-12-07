@@ -51,6 +51,4 @@ npm run dev
 
 Frontend: `http://localhost:5173`
 
-### Tests
-
-go -C backend test ./...
+### Tests: `go -C backend test ./...`
