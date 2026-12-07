@@ -30,6 +30,27 @@ MultiApp is a full-stack social media learning project with a Go backend, Postgr
 - Real-time messaging with WebSocket
 - File uploads
 
-## Installation and запуск ▶️
+## Installation and Start ▶️
 
-Follow the setup instructions below to run the backend and frontend locally.
+### Backend
+
+```powershell
+cd backend
+.\run.ps1
+```
+
+Backend: `http://localhost:8080`
+
+### Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend: `http://localhost:5173`
+
+### Tests
+
+go -C backend test ./...
