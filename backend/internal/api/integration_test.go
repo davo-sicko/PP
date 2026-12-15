@@ -59,6 +59,13 @@ func TestIntegration(t *testing.T) {
 	if _, err = db.Exec(ctx, string(sql)); err != nil {
 		t.Fatal(err)
 	}
+	sql, err = os.ReadFile("../../migrations/003_track_owners.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(ctx, string(sql)); err != nil {
+		t.Fatal(err)
+	}
 	h := &auth.Handler{Pool: db, Secret: []byte(strings.Repeat("s", 32)), AccessTTL: time.Minute, RefreshTTL: time.Hour, Origin: "http://localhost:5173"}
 	m := http.NewServeMux()
 	h.Routes(m)
@@ -198,12 +205,17 @@ func TestIntegration(t *testing.T) {
 	call("PUT", fmt.Sprintf("/api/boards/%d/items/%d", bid, iid), token, nil, 204)
 	call("GET", fmt.Sprintf("/api/boards/%d/items", bid), token, nil, 200)
 	var trackID int64
-	if err = db.QueryRow(ctx, `INSERT INTO tracks(title,artist,audio_url) VALUES('Demo','Artist','/uploads/demo.mp3') RETURNING id`).Scan(&trackID); err != nil {
+	if err = db.QueryRow(ctx, `INSERT INTO tracks(owner_id,title,artist,audio_url) VALUES($1,'Demo','Artist','/uploads/demo.mp3') RETURNING id`, id).Scan(&trackID); err != nil {
 		t.Fatal(err)
 	}
 	playlist, _ := call("POST", "/api/playlists", token, map[string]string{"name": "Music"}, 201)
 	pid := int64(playlist["id"].(float64))
 	call("PUT", fmt.Sprintf("/api/playlists/%d/items/%d", pid, trackID), token, nil, 204)
+	bobPlaylist, _ := call("POST", "/api/playlists", other, map[string]string{"name": "Bob music"}, 201)
+	bobPlaylistID := int64(bobPlaylist["id"].(float64))
+	call("PUT", fmt.Sprintf("/api/playlists/%d/items/%d", bobPlaylistID, trackID), other, nil, 404)
+	call("POST", fmt.Sprintf("/api/tracks/%d/claim", trackID), other, nil, 404)
+	call("GET", "/api/tracks/unclaimed", token, nil, 200)
 	call("GET", "/api/tracks", token, nil, 200)
 	call("GET", "/api/news", token, nil, 200)
 	call("GET", "/api/news/categories", token, nil, 200)

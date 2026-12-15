@@ -40,6 +40,19 @@ func main() {
 		if exists {
 			continue
 		}
+		if f.Name() == "001_init.sql" {
+			var complete bool
+			if err = tx.QueryRow(ctx, `SELECT to_regclass('users') IS NOT NULL AND to_regclass('posts') IS NOT NULL AND to_regclass('chats') IS NOT NULL AND to_regclass('messages') IS NOT NULL AND to_regclass('tracks') IS NOT NULL AND to_regclass('playlists') IS NOT NULL AND to_regclass('videos') IS NOT NULL AND to_regclass('images') IS NOT NULL AND to_regclass('news') IS NOT NULL AND to_regclass('notifications') IS NOT NULL AND to_regclass('boards') IS NOT NULL`).Scan(&complete); err != nil {
+				log.Fatal(err)
+			}
+			if complete {
+				if _, err = tx.Exec(ctx, `INSERT INTO schema_migrations(name) VALUES($1)`, f.Name()); err != nil {
+					log.Fatal(err)
+				}
+				log.Print("recorded existing database schema as baseline")
+				continue
+			}
+		}
 		sql, err := migrations.Files.ReadFile(f.Name())
 		if err != nil {
 			log.Fatal(err)

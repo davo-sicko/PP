@@ -12,6 +12,9 @@ import MessagesPage from './pages/MessagesPage';
 import VideoPage from './pages/VideoPage';
 import ImagesPage from './pages/ImagesPage';
 import NewsPage from './pages/NewsPage';
+import SearchPage from './pages/SearchPage';
+import NotificationsPage from './pages/NotificationsPage';
+import PlaylistPage from './pages/PlaylistPage';
 
 function App() {
   return (
@@ -27,10 +30,14 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/messages" element={<MessagesPage />} />
             <Route path="/music" element={<MusicPage />} />
+            <Route path="/music/playlists/:id" element={<PlaylistPage />} />
             <Route path="/video" element={<VideoPage />} />
             <Route path="/images" element={<ImagesPage />} />
             <Route path="/news" element={<NewsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/:id" element={<ProfilePage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
         </Route>
         

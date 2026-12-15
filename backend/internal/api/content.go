@@ -10,6 +10,31 @@ func webURL(s string) bool {
 	return e == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != ""
 }
 func (a *API) content(m *http.ServeMux) {
+	for _, resource := range []string{"videos", "images"} {
+		resource := resource
+		a.route(m, "DELETE /api/"+resource+"/{id}", func(w http.ResponseWriter, r *http.Request) {
+			id, ok := pathID(w, r, "id")
+			if ok {
+				a.exec(w, r, `DELETE FROM `+resource+` WHERE id=$1 AND author_id=$2`, id, uid(r))
+			}
+		})
+	}
+	a.route(m, "DELETE /api/tracks/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id, ok := pathID(w, r, "id")
+		if ok {
+			a.exec(w, r, `DELETE FROM tracks WHERE id=$1 AND owner_id=$2`, id, uid(r))
+		}
+	})
+	a.route(m, "GET /api/tracks/unclaimed", func(w http.ResponseWriter, r *http.Request) {
+		l, o := paging(r)
+		a.list(w, r, `SELECT row_to_json(t) FROM (SELECT * FROM tracks WHERE owner_id IS NULL ORDER BY id DESC LIMIT $1 OFFSET $2) t`, l, o)
+	})
+	a.route(m, "POST /api/tracks/{id}/claim", func(w http.ResponseWriter, r *http.Request) {
+		id, ok := pathID(w, r, "id")
+		if ok {
+			a.exec(w, r, `UPDATE tracks SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL`, id, uid(r))
+		}
+	})
 	a.route(m, "POST /api/tracks", func(w http.ResponseWriter, r *http.Request) {
 		var v struct {
 			Title    string `json:"title"`
@@ -25,24 +50,33 @@ func (a *API) content(m *http.ServeMux) {
 			problem(w, 400, "Некорректные данные трека")
 			return
 		}
-		a.one(w, r, 201, `WITH t AS (INSERT INTO tracks(title,artist,audio_url,cover_url,duration_seconds) VALUES($1,$2,$3,$4,$5) RETURNING *) SELECT row_to_json(t) FROM t`, v.Title, v.Artist, v.AudioURL, v.CoverURL, v.Duration)
+		a.one(w, r, 201, `WITH t AS (INSERT INTO tracks(owner_id,title,artist,audio_url,cover_url,duration_seconds) VALUES($1,$2,$3,$4,$5,$6) RETURNING *) SELECT row_to_json(t) FROM t`, uid(r), v.Title, v.Artist, v.AudioURL, v.CoverURL, v.Duration)
 	})
 	for _, resource := range []string{"tracks", "videos", "images", "news"} {
 		resource := resource
 		a.route(m, "GET /api/"+resource, func(w http.ResponseWriter, r *http.Request) {
 			l, o := paging(r)
 			extra := ""
+			join := ""
+			if resource == "videos" || resource == "images" {
+				join = " JOIN users u ON u.id=x.author_id"
+				extra += `,u.username,u.display_name AS "displayName"`
+			}
 			if resource == "videos" {
-				extra = `,(SELECT count(*) FROM video_likes WHERE video_id=x.id) AS likes`
+				extra += `,(SELECT count(*) FROM video_likes WHERE video_id=x.id) AS likes`
 			}
 			if resource == "images" {
-				extra = `,(SELECT count(*) FROM image_likes WHERE image_id=x.id) AS likes`
+				extra += `,(SELECT count(*) FROM image_likes WHERE image_id=x.id) AS likes`
 			}
 			if resource == "news" {
 				a.list(w, r, `SELECT row_to_json(t) FROM (SELECT * FROM news WHERE ($3='' OR category=$3) ORDER BY published_at DESC,id DESC LIMIT $1 OFFSET $2) t`, l, o, r.URL.Query().Get("category"))
 				return
 			}
-			a.list(w, r, `SELECT row_to_json(t) FROM (SELECT x.*`+extra+` FROM `+resource+` x ORDER BY id DESC LIMIT $1 OFFSET $2) t`, l, o)
+			if resource == "tracks" {
+				a.list(w, r, `SELECT row_to_json(t) FROM (SELECT x.* FROM tracks x WHERE x.owner_id=$1 ORDER BY x.id DESC LIMIT $2 OFFSET $3) t`, uid(r), l, o)
+				return
+			}
+			a.list(w, r, `SELECT row_to_json(t) FROM (SELECT x.*`+extra+` FROM `+resource+` x`+join+` ORDER BY x.id DESC LIMIT $1 OFFSET $2) t`, l, o)
 		})
 	}
 	a.route(m, "GET /api/news/categories", func(w http.ResponseWriter, r *http.Request) {
@@ -114,7 +148,7 @@ func (a *API) content(m *http.ServeMux) {
 			return
 		}
 		l, o := paging(r)
-		a.list(w, r, `SELECT row_to_json(t) FROM (SELECT 'people' AS type,id,display_name AS title,username AS description FROM users WHERE display_name ILIKE $1 OR username ILIKE $1 UNION ALL SELECT 'posts',id,content,'' FROM posts WHERE content ILIKE $1 UNION ALL SELECT 'videos',id,title,description FROM videos WHERE title ILIKE $1 UNION ALL SELECT 'music',id,title,artist FROM tracks WHERE title ILIKE $1 OR artist ILIKE $1 UNION ALL SELECT 'images',id,title,'' FROM images WHERE title ILIKE $1) t WHERE ($2='' OR type=$2) ORDER BY type,id DESC LIMIT $3 OFFSET $4`, "%"+q+"%", r.URL.Query().Get("type"), l, o)
+		a.list(w, r, `SELECT row_to_json(t) FROM (SELECT 'people' AS type,id,display_name AS title,username AS description FROM users WHERE display_name ILIKE $1 OR username ILIKE $1 UNION ALL SELECT 'posts',id,content,'' FROM posts WHERE content ILIKE $1 UNION ALL SELECT 'videos',id,title,description FROM videos WHERE title ILIKE $1 OR description ILIKE $1 UNION ALL SELECT 'music',id,title,artist FROM tracks WHERE (title ILIKE $1 OR artist ILIKE $1) AND owner_id=$5 UNION ALL SELECT 'images',id,title,'' FROM images WHERE title ILIKE $1) t WHERE ($2='' OR type=$2) ORDER BY type,id DESC LIMIT $3 OFFSET $4`, "%"+q+"%", r.URL.Query().Get("type"), l, o, uid(r))
 	})
 }
 func (a *API) collections(m *http.ServeMux, table, join, fk, target string) {
@@ -172,7 +206,12 @@ func (a *API) collections(m *http.ServeMux, table, join, fk, target string) {
 			return
 		}
 		l, o := paging(r)
-		a.list(w, r, `SELECT row_to_json(t) FROM (SELECT x.* FROM `+target+` x JOIN `+join+` j ON j.`+fk+`=x.id WHERE j.`+collectionFK+`=$1 ORDER BY x.id LIMIT $2 OFFSET $3) t`, id, l, o)
+		query := `SELECT row_to_json(t) FROM (SELECT x.* FROM `+target+` x JOIN `+join+` j ON j.`+fk+`=x.id WHERE j.`+collectionFK+`=$1`
+		if table == "boards" {
+			a.list(w, r, query+` ORDER BY x.id LIMIT $2 OFFSET $3) t`, id, l, o)
+		} else {
+			a.list(w, r, query+` AND x.owner_id=$2 ORDER BY x.id LIMIT $3 OFFSET $4) t`, id, uid(r), l, o)
+		}
 	})
 	a.route(m, "PUT /api/"+table+"/{id}/items/{itemId}", func(w http.ResponseWriter, r *http.Request) {
 		id, ok := pathID(w, r, "id")
@@ -181,7 +220,11 @@ func (a *API) collections(m *http.ServeMux, table, join, fk, target string) {
 		}
 		item, ok := pathID(w, r, "itemId")
 		if ok {
-			a.exec(w, r, `INSERT INTO `+join+` (`+collectionFK+`,`+fk+`) SELECT id,$3 FROM `+table+` WHERE id=$1 AND user_id=$2 ON CONFLICT (`+collectionFK+`,`+fk+`) DO UPDATE SET `+fk+`=EXCLUDED.`+fk, id, uid(r), item)
+			ownerCheck := ""
+			if table == "playlists" {
+				ownerCheck = " AND x.owner_id=$2"
+			}
+			a.exec(w, r, `INSERT INTO `+join+` (`+collectionFK+`,`+fk+`) SELECT c.id,x.id FROM `+table+` c JOIN `+target+` x ON x.id=$3`+ownerCheck+` WHERE c.id=$1 AND c.user_id=$2 ON CONFLICT (`+collectionFK+`,`+fk+`) DO UPDATE SET `+fk+`=EXCLUDED.`+fk, id, uid(r), item)
 		}
 	})
 	a.route(m, "DELETE /api/"+table+"/{id}/items/{itemId}", func(w http.ResponseWriter, r *http.Request) {

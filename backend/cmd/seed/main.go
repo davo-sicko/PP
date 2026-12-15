@@ -2,13 +2,10 @@ package main
 
 import (
 	"context"
-	"encoding/binary"
-	"errors"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 	"log"
 	"os"
-	"path/filepath"
 	"time"
 )
 
@@ -43,49 +40,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	directory := os.Getenv("UPLOAD_DIR")
-	if directory == "" {
-		directory = "uploads"
-	}
-	if err = os.MkdirAll(directory, 0700); err != nil {
-		log.Fatal(err)
-	}
-	f, err := os.OpenFile(filepath.Join(directory, "demo.wav"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err == nil {
-		data := make([]byte, 44+16000)
-		copy(data, "RIFF")
-		binary.LittleEndian.PutUint32(data[4:], uint32(len(data)-8))
-		copy(data[8:], "WAVEfmt ")
-		binary.LittleEndian.PutUint32(data[16:], 16)
-		binary.LittleEndian.PutUint16(data[20:], 1)
-		binary.LittleEndian.PutUint16(data[22:], 1)
-		binary.LittleEndian.PutUint32(data[24:], 8000)
-		binary.LittleEndian.PutUint32(data[28:], 16000)
-		binary.LittleEndian.PutUint16(data[32:], 2)
-		binary.LittleEndian.PutUint16(data[34:], 16)
-		copy(data[36:], "data")
-		binary.LittleEndian.PutUint32(data[40:], 16000)
-		for i := 0; i < 8000; i++ {
-			sample := int16(2000)
-			if i%40 >= 20 {
-				sample = -2000
-			}
-			binary.LittleEndian.PutUint16(data[44+2*i:], uint16(sample))
-		}
-		_, err = f.Write(data)
-		f.Close()
-		if err != nil {
-			log.Fatal(err)
-		}
-	} else if !errors.Is(err, os.ErrExist) {
-		log.Fatal(err)
-	}
-	_, err = tx.Exec(ctx, `INSERT INTO tracks(title,artist,audio_url,duration_seconds) SELECT 'Демо-трек','MultiApp','/uploads/demo.wav',1 WHERE NOT EXISTS(SELECT 1 FROM tracks WHERE title='Демо-трек' AND artist='MultiApp')`)
-	if err != nil {
-		log.Fatal(err)
-	}
 	if err = tx.Commit(ctx); err != nil {
 		log.Fatal(err)
 	}
-	log.Print("Demo users, news and one-second audio tone created.")
+	log.Print("Demo users and welcome news created.")
 }
